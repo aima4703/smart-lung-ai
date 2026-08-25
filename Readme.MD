@@ -117,9 +117,6 @@ The `notebooks/` directory contains the training and evaluation scripts for each
 - **Speed:** More than 2x faster inference than the best-performing CNN baseline
 - **t-SNE analysis:** Confirms clear separation between the three diagnostic classes in the learned feature space
 
-## Author
-
-Awais Malik — BSc Computing, Arden University
 
 ## License
 
