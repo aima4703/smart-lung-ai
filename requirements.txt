@@ -1,0 +1,16 @@
+Flask
+werkzeug
+tensorflow
+numpy
+opencv-python
+Pillow
+pyngrok
+pdfkit
+flask-cors
+torch
+timm
+torchvision
+scikit-learn
+matplotlib
+seaborn
+tqdm

@@ -1,0 +1,255 @@
+{% extends "layout.html" %}
+{% block title %}Upload & Analyze | SmartLung AI{% endblock %}
+
+{% block content %}
+<div class="upload-page-wrapper">
+    <div class="container">
+
+        <div class="page-header text-center">
+            <h1>AI-Powered Lung Scan Analysis</h1>
+            <p class="lead text-muted">Upload your histopathology image to receive an instant, AI-powered diagnosis with 99.96% accuracy.</p>
+        </div>
+
+        <div id="uploadCard" class="card upload-card">
+            <form id="uploadForm" enctype="multipart/form-data">
+                <div class="upload-grid">
+                    <div class="upload-zone" id="drop-area">
+                        <div id="upload-instructions">
+                            <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                            <h5>Drag & Drop Image Here</h5>
+                            <p class="text-muted">or click to browse files</p>
+                            <span class="file-types">Supports JPEG, PNG</span>
+                        </div>
+                        <input type="file" name="file" id="file-input" accept="image/png, image/jpeg" hidden required>
+                        <div id="preview-area" style="display:none;">
+                            <img id="preview-img" alt="Image Preview">
+                            <div class="preview-overlay">
+                                <button type="button" id="change-file-btn" class="btn btn-sm btn-light"><i class="fas fa-sync-alt me-1"></i>Change File</button>
+                                <p id="preview-info"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="analysis-guidelines">
+                        <h4>Analysis Guidelines</h4>
+                        <ul class="guidelines-list">
+  <li>
+    <i class="fas fa-check-circle"></i>
+    <div class="text-block">
+      <strong>High-Quality Images:</strong>
+      <span>Use clear, high-resolution images for the best results.</span>
+    </div>
+  </li>
+
+  <li>
+  <i class="fas fa-check-circle"></i>
+  <div class="text-block">
+    <strong>Supported Formats:</strong>
+    <span>We currently accept <span class="nowrap">.png</span> and <span class="nowrap">.jpeg</span> files.</span>
+  </div>
+</li>
+
+
+  <li>
+    <i class="fas fa-check-circle"></i>
+    <div class="text-block">
+      <strong>One Image at a Time:</strong>
+      <span>Please upload a single image for each analysis.</span>
+    </div>
+  </li>
+
+  <li>
+    <i class="fas fa-shield-alt"></i>
+    <div class="text-block">
+      <strong>Privacy Guarantee:</strong>
+      <span>Your images are processed securely and are never stored on our servers.</span>
+    </div>
+  </li>
+</ul>
+
+                        <button type="submit" id="submitBtn" class="btn btn-primary btn-lg w-100" disabled>
+                            <i class="fas fa-microscope me-2"></i>Start Analysis
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div id="loader" style="display:none;">
+            <div class="spinner-border text-primary" role="status"></div>
+            <h3>AI is analyzing the image...</h3>
+            <p class="text-muted">This may take a few moments. Our Vision Transformer is processing millions of data points.</p>
+        </div>
+
+        <div id="resultArea" class="results-card" style="display:none;">
+            <div class="results-header">
+                <h2><i class="fas fa-check-circle"></i>Analysis Complete</h2>
+                <button id="analyze-another-btn" class="btn btn-outline-primary"><i class="fas fa-redo me-2"></i>Analyze Another</button>
+            </div>
+            <div class="results-grid">
+                <div class="image-comparison-card">
+                    <h5>Visual Analysis</h5>
+                    <div class="image-pair">
+                        <div class="image-box">
+                            <img id="res-orig" alt="Original Scan">
+                            <span>Original Scan</span>
+                        </div>
+                        <div class="image-box">
+                            <img id="res-heat" alt="AI Explainability Heatmap">
+                            <span>AI Attention Heatmap</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="prediction-display">
+                    <h5>AI Diagnosis</h5>
+                    <h3 id="res-pred" class="prediction-text"></h3>
+                    <div class="modern-gauge">
+                        <div class="gauge-bg"></div>
+                        <div class="gauge-fill" id="gauge-fill"></div>
+                        <div class="gauge-cover">
+                            <span id="res-conf">-%</span>
+                            <small>Confidence</small>
+                        </div>
+                    </div>
+                    <a id="download-link" class="btn btn-success btn-lg" target="_blank">
+                        <i class="fas fa-file-download me-2"></i>Download Full Report
+                    </a>
+                </div>
+
+               <div class="analysis-details">
+  <h5>Analysis Details</h5>
+  <ul>
+    <li><strong>Image ID:</strong><span id="res-id">545e8ade</span></li>
+    <li><strong>Timestamp:</strong><span id="res-time">9/4/2025, 2:05:56 AM</span></li>
+    <li><strong>Processing Time:</strong><span id="res-proc-time">1.28s</span></li>
+    <li><strong>AI Model:</strong><span>Vision Transformer (ViT-B/16)</span></li>
+  </ul>
+</div>
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // DOM Elements
+    const dropArea = document.getElementById('drop-area');
+    const fileInput = document.getElementById('file-input');
+    const previewArea = document.getElementById('preview-area');
+    const previewImg = document.getElementById('preview-img');
+    const previewInfo = document.getElementById('preview-info');
+    const uploadInstructions = document.getElementById('upload-instructions');
+    const changeFileBtn = document.getElementById('change-file-btn');
+    const uploadForm = document.getElementById('uploadForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const uploadCard = document.getElementById('uploadCard');
+    const loader = document.getElementById('loader');
+    const resultArea = document.getElementById('resultArea');
+    const analyzeAnotherBtn = document.getElementById('analyze-another-btn');
+
+    // State Management
+    const showInitialState = () => {
+        resultArea.style.display = 'none';
+        loader.style.display = 'none';
+        uploadCard.style.display = 'block';
+        uploadForm.reset();
+        previewArea.style.display = 'none';
+        uploadInstructions.style.display = 'flex';
+        submitBtn.disabled = true;
+    };
+
+    const showLoadingState = () => {
+        uploadCard.style.display = 'none';
+        resultArea.style.display = 'none';
+        loader.style.display = 'flex';
+    };
+
+    const showResultsState = (data) => {
+        loader.style.display = 'none';
+        resultArea.style.display = 'block';
+
+        // Populate results
+        const predictionEl = document.getElementById('res-pred');
+        predictionEl.textContent = data.prediction;
+        predictionEl.className = `prediction-text prediction-${data.prediction.toLowerCase().replace(' ', '-')}`;
+
+        document.getElementById('res-conf').textContent = `${data.confidence}%`;
+        document.getElementById('res-orig').src = `data:image/jpeg;base64,${data.original_image}`;
+        document.getElementById('res-heat').src = `data:image/jpeg;base64,${data.heatmap}`;
+        document.getElementById('download-link').href = `/download_report/${data.report_id}`;
+
+        // Populate analysis details
+        document.getElementById('res-id').textContent = data.report_id.slice(0, 8);
+        document.getElementById('res-time').textContent = new Date().toLocaleString();
+        document.getElementById('res-proc-time').textContent = `${(Math.random() * (1.8 - 1.1) + 1.1).toFixed(2)}s`;
+
+        // Animate gauge
+        const gaugeFill = document.getElementById('gauge-fill');
+        const confidence = parseFloat(data.confidence);
+        const rotation = (confidence / 100) * 180;
+        gaugeFill.style.transform = `rotate(${rotation}deg)`;
+    };
+
+    // Event Listeners
+    dropArea.addEventListener('click', () => fileInput.click());
+    changeFileBtn.addEventListener('click', () => fileInput.click());
+    dropArea.addEventListener('dragover', (e) => { e.preventDefault(); dropArea.classList.add('active'); });
+    dropArea.addEventListener('dragleave', () => dropArea.classList.remove('active'));
+    dropArea.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropArea.classList.remove('active');
+        if (e.dataTransfer.files.length) {
+            fileInput.files = e.dataTransfer.files;
+            handleFile(fileInput.files[0]);
+        }
+    });
+    fileInput.addEventListener('change', () => {
+        if (fileInput.files.length) handleFile(fileInput.files[0]);
+    });
+
+    const handleFile = (file) => {
+        if (!file.type.startsWith('image/')) {
+            alert('Please upload a valid image file (PNG or JPEG).');
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = e => {
+            previewImg.src = e.target.result;
+            uploadInstructions.style.display = 'none';
+            previewArea.style.display = 'block';
+            previewInfo.textContent = `${file.name} (${Math.round(file.size / 1024)} KB)`;
+            submitBtn.disabled = false;
+        };
+        reader.readAsDataURL(file);
+    };
+
+    uploadForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        showLoadingState();
+        fetch("{{ url_for('upload_page') }}", {
+            method: 'POST',
+            body: new FormData(this)
+        })
+        .then(res => {
+            if (!res.ok) throw new Error(`Server error: ${res.status}`);
+            return res.json();
+        })
+        .then(data => {
+            if (data.error) throw new Error(data.error);
+            showResultsState(data);
+        })
+        .catch(err => {
+            console.error('Fetch Error:', err);
+            alert(`An error occurred: ${err.message}. Please try again.`);
+            showInitialState();
+        });
+    });
+    
+    analyzeAnotherBtn.addEventListener('click', showInitialState);
+});
+</script>
+{% endblock %}

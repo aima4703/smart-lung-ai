@@ -1,0 +1,324 @@
+{% extends "layout.html" %}
+{% block main_class %}page-home{% endblock %}
+{% block title %}Home – SmartLung AI{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+    <div class="container hero-content">
+        <div class="hero-text">
+            <div class="badge-premium"><i class="fas fa-certificate me-1"></i> Medical Grade AI</div>
+            <h1 class="animate-fade-in">Revolutionizing Lung Cancer Detection with <span class="text-gradient">Vision Transformers</span></h1>
+            <p class="hero-subtitle animate-fade-in-delay1">SmartLung AI achieves 99.96% accuracy using cutting-edge Vision Transformer technology, setting a new standard in diagnostics.</p>
+            <div class="hero-btns animate-fade-in-delay2">
+                <a href="{{ url_for('upload_page') }}" class="btn btn-primary btn-lg pulse-animation"><i class="fas fa-upload me-2"></i> Analyze Image</a>
+<a href="{{ url_for('demo') }}" class="btn btn-premium btn-lg">
+    <i class="fas fa-bolt me-2"></i> Try Live Demo
+</a>            </div>
+            <div class="stats animate-fade-in-delay3">
+                <div class="stat-item">
+                    <div class="stat-value" data-target="99.96%">0%</div>
+                    <div class="stat-label">Test Accuracy</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" data-target="99.98%">0%</div>
+                    <div class="stat-label">Training Accuracy</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" data-target="1.2s">0s</div>
+                    <div class="stat-label">Avg. Analysis Time</div>
+                </div>
+            </div>
+        </div>
+        <div class="hero-image-container animate-fade-in-delay3">
+            <div class="hero-image-card">
+                <div class="hero-image-wrapper">
+                    <img src="{{ url_for('static', filename='images/histo-sample.jpg') }}" alt="Histopathological Slide" class="hero-main-img">
+                    <div class="hero-image-overlay">
+                        <i class="fas fa-microscope me-1"></i> ViT Analysis
+                    </div>
+                    <div class="accuracy-badge">
+                        <i class="fas fa-check-circle me-1"></i> 99.96% Accurate
+                    </div>
+                </div>
+                <div class="hero-probability-bar">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="fw-bold mb-1">Malignancy Probability</div>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="progress" style="height: 8px; width: 180px;">
+                                    <div class="progress-bar" role="progressbar" style="width: 96%;" aria-valuenow="96" aria-valuemin="0" aria-valuemax="100"></div>
+                                </div>
+                                <div class="fw-bold probability-percent">96%</div>
+                            </div>
+                        </div>
+                        <div class="probability-icon">
+                            <i class="fas fa-arrow-right"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="performance-showcase">
+    <div class="container">
+        <div class="section-header">
+            <h2>Unprecedented Diagnostic Performance</h2>
+            <p>Our Vision Transformer model outperforms traditional architectures by a significant margin.</p>
+        </div>
+        <div class="performance-comparison">
+            <div class="model-performance-card vit-performance">
+                <div class="model-badge">🏆 Best Performance</div>
+                <div class="model-icon"><i class="fas fa-brain"></i></div>
+                <h3>Vision Transformer</h3>
+                <div class="performance-stats">
+                    <div class="performance-metric">
+                        <span class="metric-value">99.96%</span>
+                        <span class="metric-label">Test Accuracy</span>
+                    </div>
+                    <div class="performance-metric">
+                        <span class="metric-value">99.98%</span>
+                        <span class="metric-label">Training Accuracy</span>
+                    </div>
+                </div>
+                <p>Our custom ViT architecture achieves near-perfect classification with exceptional generalization.</p>
+            </div>
+            <div class="comparison-chart">
+                <h4>Model Performance Comparison</h4>
+                <div class="chart-bars">
+                    <div class="chart-bar"><div class="bar-label">Vision Transformer</div><div class="bar-container"><div class="bar-fill" style="width: 99.68%;"><span class="bar-value">99.68%</span></div></div></div>
+                    <div class="chart-bar"><div class="bar-label">DenseNet-201</div><div class="bar-container"><div class="bar-fill" style="width: 98.3%;"><span class="bar-value">98.3%</span></div></div></div>
+                    <div class="chart-bar"><div class="bar-label">AlexNet</div><div class="bar-container"><div class="bar-fill" style="width: 96.2%;"><span class="bar-value">96.2%</span></div></div></div>
+                    <div class="chart-bar"><div class="bar-label">VGG-19</div><div class="bar-container"><div class="bar-fill" style="width: 95.0%;"><span class="bar-value">95.0%</span></div></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="features">
+    <div class="container">
+        <div class="section-header">
+            <h2>Cutting-Edge Diagnostic Technology</h2>
+            <p>We combine medical expertise with state-of-the-art technology to deliver unparalleled diagnostic support.</p>
+        </div>
+        <div class="features-grid">
+            <div class="info-card">
+                <div class="feature-icon"><i class="fas fa-brain"></i></div>
+                <h3>Vision Transformer</h3>
+                <p>Advanced ViT architecture with self-attention for superior pattern recognition.</p>
+            </div>
+            <div class="info-card">
+                <div class="feature-icon"><i class="fas fa-shield-alt"></i></div>
+                <h3>Secure & Private</h3>
+                <p>End-to-end encrypted processing with no permanent image storage.</p>
+            </div>
+            <div class="info-card">
+                <div class="feature-icon"><i class="fas fa-layer-group"></i></div>
+                <h3>Explainable AI</h3>
+                <p>Generates attention heatmaps to visually explain AI predictions.</p>
+            </div>
+            <div class="info-card">
+                <div class="feature-icon"><i class="fas fa-file-medical-alt"></i></div>
+                <h3>Instant Reports</h3>
+                <p>Generates comprehensive diagnostic reports in seconds.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="our-technology">
+    <div class="container">
+        <div class="section-header">
+            <h2>The Technology Behind SmartLung AI</h2>
+            <p>Our platform is built on a foundation of cutting-edge architecture and robust web technologies.</p>
+        </div>
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <h3 class="fw-bold">Model Architecture: Vision Transformer (ViT)</h3>
+                <p class="text-muted">We've implemented a Vision Transformer (ViT) that processes images as sequences of patches, using self-attention to capture global context. This provides superior performance by identifying subtle patterns traditional CNNs might miss.</p>
+                <div class="tech-stack-logos">
+                    <img src="{{ url_for('static', filename='images/pytorch-logo.png') }}" alt="PyTorch" title="PyTorch">
+                    <img src="{{ url_for('static', filename='images/torchvision-logo.png') }}" alt="TorchVision" title="TorchVision">
+                    <img src="{{ url_for('static', filename='images/timm-logo.png') }}" alt="timm" title="timm Library">
+                    <img src="{{ url_for('static', filename='images/flask-logo.png') }}" alt="Flask" title="Flask">
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="info-card shadow-sm border-0">
+                    <h5 class="card-title text-center mb-3">Training Progress</h5>
+                    <canvas id="trainingProgressChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="cancer-types">
+    <div class="container">
+        <div class="section-header">
+            <h2>Lung Cancer Subtypes We Analyze</h2>
+            <p>Our model detects and classifies key lung cancer types with exceptional accuracy.</p>
+        </div>
+        <div class="types-grid">
+            <div class="info-card type-card adenocarcinoma">
+                <div class="type-header"><h3>Adenocarcinoma</h3></div>
+                <div class="type-body">The most common type, starting in mucus-producing cells.</div>
+            </div>
+            <div class="info-card type-card squamous">
+                <div class="type-header"><h3>Squamous Cell Carcinoma</h3></div>
+                <div class="type-body">Develops in the flat cells lining airways, often linked to smoking.</div>
+            </div>
+            <div class="info-card type-card benign">
+                <div class="type-header"><h3>Benign Tissue</h3></div>
+                <div class="type-body">Identifies non-cancerous tissues to reduce false positives.</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="faq" id="faq">
+    <div class="container">
+        <div class="section-header">
+            <h2>Frequently Asked Questions</h2>
+        </div>
+        <div class="faq-accordion max-width-800"> {# Added max-width-800 class #}
+            <div class="faq-item">
+                <button class="faq-question"><span>How does Vision Transformer outperform traditional CNNs?</span><i class="fas fa-chevron-down"></i></button>
+                <div class="faq-answer"><p>Vision Transformers use self-attention to capture global context across the entire image slide, an advantage for histopathology where contextual information is crucial. This allows our model to achieve 99.96% accuracy.</p></div>
+            </div>
+            <div class="faq-item">
+                <button class="faq-question"><span>Is SmartLung AI clinically validated?</span><i class="fas fa-chevron-down"></i></button>
+                <div class="faq-answer"><p>While our AI achieves exceptional accuracy (99.96% on test data), it is designed as a decision support tool for certified pathologists, not a replacement. Clinical trials are ongoing, and the system should be used in conjunction with professional medical expertise.</p></div>
+            </div>
+            <div class="faq-item">
+                <button class="faq-question"><span>What happens to my uploaded scans?</span><i class="fas fa-chevron-down"></i></button>
+                <div class="faq-answer"><p>Your privacy is paramount. Scans are processed in memory and are not permanently stored on our servers. All analysis history is linked to your secure account, which you control.</p></div>
+            </div>
+            <div class="faq-item">
+                <button class="faq-question"><span>Can this replace a doctor's diagnosis?</span><i class="fas fa-chevron-down"></i></button>
+                <div class="faq-answer"><p>Absolutely not. This is a decision support tool to aid qualified pathologists. A final diagnosis must always be made by a medical professional considering the full clinical context.</p></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="cta">
+    <div class="container">
+        <h2>Experience the Future of Medical AI</h2>
+        <p>Join leading medical institutions using our technology for unprecedented diagnostic accuracy.</p>
+        <a href="{{ url_for('upload_page') }}" class="btn btn-premium btn-lg pulse-animation">
+            <i class="fas fa-upload me-2"></i> Start Analysis Now
+        </a>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // --- FAQ Accordion ---
+    const faqItems = document.querySelectorAll('.faq-item');
+    faqItems.forEach(item => {
+        const question = item.querySelector('.faq-question');
+        question.addEventListener('click', () => {
+            const answer = item.querySelector('.faq-answer');
+            const isOpen = item.classList.contains('active');
+            faqItems.forEach(i => {
+                i.classList.remove('active');
+                i.querySelector('.faq-answer').style.maxHeight = null;
+            });
+            if (!isOpen) {
+                item.classList.add('active');
+                answer.style.maxHeight = answer.scrollHeight + 'px';
+            }
+        });
+    });
+
+    // --- Animated Statistics Counter ---
+    function animateCounters() {
+        const counters = document.querySelectorAll('.stat-value');
+        counters.forEach(counter => {
+            const targetText = counter.getAttribute('data-target');
+            const target = parseFloat(targetText);
+            const duration = 1500;
+            let start = null;
+
+            function step(timestamp) {
+                if (!start) start = timestamp;
+                const progress = Math.min((timestamp - start) / duration, 1);
+                const current = progress * target;
+
+                if (targetText.includes('%')) {
+                    counter.innerText = current.toFixed(2) + '%';
+                } else if (targetText.includes('s')) {
+                    counter.innerText = current.toFixed(1) + 's';
+                } else {
+                    counter.innerText = Math.floor(current);
+                }
+
+                if (progress < 1) {
+                    window.requestAnimationFrame(step);
+                } else {
+                    counter.innerText = targetText;
+                }
+            }
+            window.requestAnimationFrame(step);
+        });
+    }
+
+    const statsSection = document.querySelector('.stats');
+    if (statsSection) {
+        const observer = new IntersectionObserver((entries) => {
+            if (entries[0].isIntersecting) {
+                animateCounters();
+                observer.disconnect();
+            }
+        }, { threshold: 0.5 });
+        observer.observe(statsSection);
+    }
+
+    // --- Training Progress Chart ---
+    const ctx = document.getElementById('trainingProgressChart');
+    if (ctx) {
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Epoch 1', 'Epoch 5', 'Epoch 10', 'Epoch 15', 'Epoch 20', 'Epoch 25'],
+                datasets: [{
+                    label: 'Training Accuracy',
+                    data: [92.5, 97.8, 99.2, 99.7, 99.9, 99.98],
+                    borderColor: 'var(--primary)',
+                    backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                    fill: true,
+                    tension: 0.4
+                }, {
+                    label: 'Validation Accuracy',
+                    data: [90.2, 96.5, 98.8, 99.3, 99.6, 99.96],
+                    borderColor: 'var(--accent)',
+                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        min: 85,
+                        max: 100,
+                        ticks: { callback: value => value + '%' }
+                    }
+                },
+                plugins: { legend: { position: 'bottom' } },
+                interaction: { intersect: false, mode: 'index' }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

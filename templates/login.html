@@ -1,0 +1,95 @@
+{% extends "layout.html" %}
+{% block title %}Login to SmartLung AI{% endblock %}
+
+{% block content %}
+<div class="auth-page-wrapper">
+    <div class="auth-card">
+        <div class="auth-branding-panel">
+            <div class="branding-content">
+                <a href="{{ url_for('home') }}" class="logo">
+                    <i class="fas fa-lungs"></i>
+                    <h2>Smart<span>Lung</span> AI</h2>
+                </a>
+                <p class="lead">Harnessing the power of AI for early, accurate lung cancer detection.</p>
+            </div>
+        </div>
+
+        <div class="auth-form-panel">
+            <div class="form-header">
+                <h3>Welcome Back!</h3>
+                <p class="text-muted">Sign in to continue to your dashboard.</p>
+            </div>
+
+            <form action="{{ url_for('login') }}" method="POST" id="loginForm">
+                <div class="form-floating mb-3">
+                    <input type="text" name="username" class="form-control" id="floatingUsername" placeholder="Username" required>
+                    <label for="floatingUsername"><i class="fas fa-user me-2"></i>Username</label>
+                </div>
+
+                <div class="form-floating mb-3">
+                    <input type="password" name="password" class="form-control" id="loginPassword" placeholder="Password" required>
+                    <label for="loginPassword"><i class="fas fa-lock me-2"></i>Password</label>
+                    <button type="button" class="password-toggle-btn" id="password-toggle">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+                
+                <div class="d-flex justify-content-end mb-3">
+                    <a href="#" class="small text-decoration-none">Forgot Password?</a>
+                </div>
+                
+                <button type="submit" id="loginBtn" class="btn btn-primary w-100 btn-lg">
+                    <span class="btn-text">Login</span>
+                    <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                </button>
+                
+                <div class="or-divider">
+                    <span class="text-muted">or</span>
+                </div>
+
+                <a href="#" class="btn btn-google w-100">
+                   <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" alt="Google"> Sign in with Google
+                </a>
+
+                <div class="auth-alt-link">
+                    <a href="{{ url_for('register') }}">New user? Create an account</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // Password visibility toggle
+    const passwordInput = document.getElementById('loginPassword');
+    const toggleButton = document.getElementById('password-toggle');
+    
+    toggleButton?.addEventListener('click', () => {
+        const icon = toggleButton.querySelector('i');
+        if (passwordInput.type === 'password') {
+            passwordInput.type = 'text';
+            icon.classList.remove('fa-eye');
+            icon.classList.add('fa-eye-slash');
+        } else {
+            passwordInput.type = 'password';
+            icon.classList.remove('fa-eye-slash');
+            icon.classList.add('fa-eye');
+        }
+    });
+
+    // Form submission loading state
+    document.getElementById('loginForm')?.addEventListener('submit', function() {
+        const loginBtn = document.getElementById('loginBtn');
+        const btnText = loginBtn.querySelector('.btn-text');
+        const spinner = loginBtn.querySelector('.spinner-border');
+
+        loginBtn.disabled = true;
+        btnText.textContent = 'Logging in...';
+        spinner.classList.remove('d-none');
+    });
+});
+</script>
+{% endblock %}

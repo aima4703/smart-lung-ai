@@ -1,0 +1,226 @@
+{% extends "layout.html" %}
+{% block title %}Histopathology Guidelines | SmartLung AI{% endblock %}
+
+{% block content %}
+<div class="guidelines-page-wrapper">
+    <div class="container">
+
+        <div class="guidelines-header">
+            <div class="header-content">
+                <i class="fas fa-book-medical header-icon"></i>
+                <div>
+                    <h1>Interpretation Guidelines</h1>
+                    <p class="text-muted">AI-assisted classification based on WHO 2021 standards. Version 1.1 | Last Updated: Sep 02, 2025</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-search"></i></span>
+                    <input type="text" id="guidelineSearch" class="form-control" placeholder="Search guidelines...">
+                </div>
+                <button id="printBtn" class="btn btn-outline-primary"><i class="fas fa-print me-2"></i>Print</button>
+            </div>
+        </div>
+
+        <div class="row g-5">
+            <div class="col-lg-8" id="guidelines-content">
+                <div id="no-results" style="display: none;" class="text-center p-5">
+                    <p class="h5 text-muted">No guidelines match your search criteria.</p>
+                </div>
+                <div class="accordion guideline-accordion" id="guidelineAcc">
+
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapsePrep">
+                                1. Slide Preparation Protocol
+                            </button>
+                        </h2>
+                        <div id="collapsePrep" class="accordion-collapse collapse show" data-bs-parent="#guidelineAcc">
+                            <div class="accordion-body">
+                                <p>For optimal AI analysis, please adhere to the following preparation standards:</p>
+                                <ul>
+                                    <li><strong>Staining:</strong> Use Hematoxylin and Eosin (H&E) staining at 400x magnification.</li>
+                                    <li><strong>Section Thickness:</strong> Ensure artifact-free sections are less than 5 microns thick.</li>
+                                    <li><strong>Image Format:</strong> Scan slides and save as high-resolution .jpg or .png files.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseConf">
+                                2. Model Confidence Interpretation
+                            </button>
+                        </h2>
+                        <div id="collapseConf" class="accordion-collapse collapse" data-bs-parent="#guidelineAcc">
+                            <div class="accordion-body">
+                                <p>The confidence score indicates the model's certainty. Use these visual guides to interpret the results:</p>
+                                <div class="confidence-guide">
+                                    <div class="confidence-card high-confidence">
+                                        <div class="confidence-card-header">
+                                            <i class="fas fa-check-circle"></i>
+                                            <h5>High Confidence (≥ 90%)</h5>
+                                        </div>
+                                        <p><strong>Indication:</strong> Highly reliable prediction. The model found clear and distinct features.</p>
+                                        <p><strong>Recommendation:</strong> Proceed with standard pathological confirmation, expecting high concordance.</p>
+                                    </div>
+                                    <div class="confidence-card moderate-confidence">
+                                        <div class="confidence-card-header">
+                                            <i class="fas fa-exclamation-triangle"></i>
+                                            <h5>Moderate Confidence (70-89%)</h5>
+                                        </div>
+                                        <p><strong>Indication:</strong> Moderate reliability. The sample may contain ambiguous features, artifacts, or mixed patterns.</p>
+                                        <p><strong>Recommendation:</strong> Suggest clinical correlation or a second opinion from a pathologist.</p>
+                                    </div>
+                                    <div class="confidence-card low-confidence">
+                                        <div class="confidence-card-header">
+                                            <i class="fas fa-times-circle"></i>
+                                            <h5>Low Confidence (≤ 69%)</h5>
+                                        </div>
+                                        <p><strong>Indication:</strong> Low reliability. Image quality may be poor, or features are highly atypical.</p>
+                                        <p><strong>Recommendation:</strong> Strongly recommend a full manual review by a pathologist.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSubtypes">
+                                3. Histological Subtype Reference
+                            </button>
+                        </h2>
+                        <div id="collapseSubtypes" class="accordion-collapse collapse" data-bs-parent="#guidelineAcc">
+                            <div class="accordion-body">
+                                <p>Click the <i class="fas fa-plus-circle text-primary"></i> hotspots on each image to learn about key microscopic features.</p>
+                                <div class="subtype-explorer" id="subtype-adenocarcinoma">
+                                    <h5>Adenocarcinoma</h5>
+                                    <div class="hotspot-container">
+                                        <img src="{{ url_for('static', filename='images/samples/sample_adenocarcinoma.jpg') }}" class="img-fluid">
+                                        <div class="hotspot" style="top: 30%; left: 50%;" data-bs-toggle="tooltip" title="Glandular Pattern: Cancer cells form distinct circular gland-like structures, a hallmark of adenocarcinoma."></div>
+                                        <div class="hotspot" style="top: 65%; left: 25%;" data-bs-toggle="tooltip" title="Hyperchromatic Nuclei: Nuclei are dark and irregularly shaped, indicating malignancy."></div>
+                                        <div class="hotspot" style="top: 55%; left: 70%;" data-bs-toggle="tooltip" title="Mucin Production: Presence of mucin (light pink/purple substance) within glands is common."></div>
+                                    </div>
+                                </div>
+                                <div class="subtype-explorer" id="subtype-squamous-cell-carcinoma">
+                                    <h5>Squamous Cell Carcinoma</h5>
+                                    <div class="hotspot-container">
+                                        <img src="{{ url_for('static', filename='images/samples/sample_squamous.jpg') }}" class="img-fluid">
+                                        <div class="hotspot" style="top: 50%; left: 45%;" data-bs-toggle="tooltip" title="Keratin Pearl: Concentric, layered whorls of squamous cells with keratinized centers. Highly characteristic."></div>
+                                        <div class="hotspot" style="top: 25%; left: 70%;" data-bs-toggle="tooltip" title="Intercellular Bridges: Fine, spiny connections between cells, visible at high magnification."></div>
+                                    </div>
+                                </div>
+                                <div class="subtype-explorer" id="subtype-benign-tissue">
+                                    <h5>Benign Tissue</h5>
+                                    <div class="hotspot-container">
+                                        <img src="{{ url_for('static', filename='images/samples/sample_benign.jpg') }}" class="img-fluid">
+                                        <div class="hotspot" style="top: 40%; left: 30%;" data-bs-toggle="tooltip" title="Intact Alveolar Structures: The air sacs of the lung retain their normal, thin-walled architecture."></div>
+                                        <div class="hotspot" style="top: 60%; left: 65%;" data-bs-toggle="tooltip" title="Uniform Nuclei: The nuclei of the cells are small, regular in shape, and not darkly stained."></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseWorkflow">
+                                4. Post-AI Clinical Workflow
+                            </button>
+                        </h2>
+                        <div id="collapseWorkflow" class="accordion-collapse collapse" data-bs-parent="#guidelineAcc">
+                            <div class="accordion-body">
+                                <div class="custom-alert alert-malignant">
+                                    <h6>If AI prediction is Malignant:</h6>
+                                    <ul>
+                                        <li>Proceed to formal pathologist review for definitive diagnosis.</li>
+                                        <li>Confirm with immunohistochemistry (e.g., TTF-1, p40).</li>
+                                        <li>Schedule a multidisciplinary team evaluation.</li>
+                                    </ul>
+                                </div>
+                                <div class="custom-alert alert-benign">
+                                    <h6>If AI prediction is Benign:</h6>
+                                    <ul>
+                                        <li>If the patient is symptomatic or has high-risk factors, advise further clinical investigation (e.g., repeat imaging, biopsy).</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="col-lg-4" id="guidelines-sidebar">
+                <div class="sidebar-card">
+                    <h5 class="sidebar-title"><i class="fas fa-link me-2"></i>Helpful Resources</h5>
+                    <div class="resource-list">
+                        <a href="https://www.pathologyoutlines.com/" target="_blank" class="resource-item">Pathology Outlines Atlas</a>
+                        <a href="https://www.cap.org/" target="_blank" class="resource-item">College of American Pathologists (CAP)</a>
+                        <a href="https://www.asco.org/" target="_blank" class="resource-item">ASCO Clinical Practice Guidelines</a>
+                        <a href="https://www.cancer.gov/types/lung" target="_blank" class="resource-item">National Cancer Institute (NCI)</a>
+                        <a href="https://publications.iarc.fr/Book-And-Report-Series/Who-Classification-Of-Tumours/Thoracic-Tumours-2021" target="_blank" class="resource-item">WHO Thoracic Tumours (5th Ed.)</a>
+                    </div>
+                </div>
+                <div class="sidebar-card">
+                    <h5 class="sidebar-title"><i class="fas fa-headset me-2"></i>Get Support</h5>
+                    <p class="text-muted small">Have questions? Contact our support team.</p>
+                    <a href="mailto:support@smartlungai.com" class="btn btn-primary w-100">Contact Support</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // Print Button
+    document.getElementById('printBtn')?.addEventListener('click', () => window.print());
+
+    // Guideline Search (Live Filter)
+    const searchInput = document.getElementById('guidelineSearch');
+    const accordionItems = document.querySelectorAll('.accordion-item');
+    const noResults = document.getElementById('no-results');
+
+    searchInput?.addEventListener('input', function(e) {
+        const searchTerm = e.target.value.toLowerCase();
+        let visibleCount = 0;
+        accordionItems.forEach(item => {
+            const itemText = item.textContent.toLowerCase();
+            const isVisible = itemText.includes(searchTerm);
+            item.style.display = isVisible ? 'block' : 'none';
+            if (isVisible) visibleCount++;
+        });
+        noResults.style.display = visibleCount === 0 ? 'block' : 'none';
+    });
+    
+    // Initialize Bootstrap Tooltips for Hotspots
+    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+
+    // Auto-open Accordion from URL Hash
+    const openAccordionFromHash = () => {
+        const hash = window.location.hash;
+        if (!hash) return;
+        
+        const targetElement = document.querySelector(hash);
+        if (targetElement) {
+            const parentCollapse = targetElement.closest('.accordion-collapse');
+            if (parentCollapse && !parentCollapse.classList.contains('show')) {
+                new bootstrap.Collapse(parentCollapse, { toggle: true });
+            }
+            setTimeout(() => {
+                targetElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 400); // Delay for animation
+        }
+    };
+    openAccordionFromHash();
+});
+</script>
+{% endblock %}

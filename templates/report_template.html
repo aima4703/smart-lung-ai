@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SmartLung AI - Diagnostic Report - {{ data.report_id[:8].upper() }}</title>
+    <style>
+        /* Import a professional, clean font */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+
+        :root {
+            --primary-color: #2563eb;
+            --danger-color: #dc3545;
+            --success-color: #198754;
+            --text-color: #374151;
+            --text-light: #6b7280;
+            --border-color: #e5e7eb;
+            --background-light: #f9fafb;
+        }
+
+        body {
+            font-family: 'Inter', Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #fff;
+            color: var(--text-color);
+            font-size: 11pt;
+            line-height: 1.5;
+        }
+
+        .page-container {
+            width: 8.5in;
+            min-height: 11in;
+            margin: auto;
+            padding: 0.6in 0.8in;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* Watermark */
+        .page-container::after {
+            content: "SmartLung AI";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-45deg);
+            font-size: 100pt;
+            font-weight: 700;
+            color: var(--border-color);
+            opacity: 0.5;
+            z-index: -1;
+        }
+
+        /* Header */
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 3px solid var(--primary-color);
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+        .header-logo {
+            font-size: 26pt;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+        .header-logo i { margin-right: 10px; }
+        .header-details {
+            text-align: right;
+            font-size: 10pt;
+            color: var(--text-light);
+        }
+        .header-details strong { color: var(--text-color); }
+
+        /* Summary Banner */
+        .summary-banner {
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            border: 1px solid;
+        }
+        .summary-banner h2 { margin: 0; font-size: 14pt; }
+        .summary-banner.malignant {
+            background-color: #fbebee;
+            border-color: #f4a9b0;
+            color: #c0392b;
+        }
+        .summary-banner.benign {
+            background-color: #eafaf1;
+            border-color: #a3e9a4;
+            color: #1e8449;
+        }
+
+        /* Sections & Grids */
+        .section { margin-bottom: 30px; }
+        .section-title {
+            font-size: 13pt;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 12px;
+        }
+        .details-grid {
+            display: flex;
+            background: var(--background-light);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .detail-item {
+            flex-grow: 1;
+            padding: 15px;
+            border-right: 1px solid var(--border-color);
+        }
+        .detail-item:last-child { border-right: none; }
+        .detail-item label {
+            display: block;
+            font-size: 9pt;
+            color: var(--text-light);
+            margin-bottom: 4px;
+            text-transform: uppercase;
+        }
+        .detail-item .value { font-size: 12pt; font-weight: 600; }
+        .detail-item .value.prediction-positive { color: var(--danger-color); }
+        .detail-item .value.prediction-negative { color: var(--success-color); }
+
+
+        /* Image Visualization */
+        .image-grid {
+            display: flex;
+            justify-content: space-between;
+            gap: 40px; /* Increased gap from 25px to 40px */
+        }
+        .image-box { width: 50%; text-align: center; }
+        .image-box h4 { font-size: 10pt; color: var(--text-light); font-weight: 600; margin-bottom: 8px; }
+        .image-box img {
+            max-width: 100%;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        /* Interpretation */
+        .interpretation-box ul {
+            padding-left: 20px;
+            margin: 0;
+        }
+        
+        /* Signature Block */
+        .signature-block {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+        }
+        .signature-line {
+            border-bottom: 1px solid var(--text-color);
+            height: 40px;
+            width: 250px;
+            margin-bottom: 5px;
+        }
+        .signature-title {
+            font-size: 10pt;
+            color: var(--text-light);
+        }
+        
+        /* Footer */
+        .report-footer {
+            margin-top: auto; /* Pushes footer to the bottom */
+            text-align: center;
+            font-size: 9pt;
+            color: var(--text-light);
+            border-top: 3px solid var(--primary-color);
+            padding-top: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="page-container">
+        <header class="report-header">
+            <div class="header-logo">
+                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="currentColor" class="bi bi-lungs-fill" viewBox="0 0 16 16" style="vertical-align: -4px; margin-right: 10px;">
+                    <path d="M4 3a1 1 0 1 0-2 0v2.268a3.5 3.5 0 0 0 1.5 2.932l1.053.886a.5.5 0 0 1 0 .828L3.5 10.8a3.5 3.5 0 0 0-1.5 2.932V16h1.5a.5.5 0 0 0 0-1v-2.268a2.5 2.5 0 0 1 1.072-2.092l1.053-.886a.5.5 0 1 1 .854-.514L8 11.268V3a1 1 0 0 0-1-1H4zm5-1a1 1 0 0 0-1 1v8.268l-1.562-1.302a.5.5 0 1 0-.854.514l1.053.886A2.5 2.5 0 0 1 9 13.732V16a.5.5 0 0 0 0-1v-2.268a3.5 3.5 0 0 0-1.5-2.932L5.447 9.914a.5.5 0 0 1 0-.828l1.053-.886A3.5 3.5 0 0 0 8 5.268V3a1 1 0 0 0 1-1h1.5a.5.5 0 0 0 0 1H9z"/>
+                </svg>
+                SmartLung AI
+            </div>
+            <div class="header-details">
+                <strong>Analysis Date:</strong> {{ data.date }}<br>
+                <strong>Report ID:</strong> {{ data.report_id[:8].upper() }}
+            </div>
+        </header>
+
+        <main>
+            {% if 'Benign' in data.prediction %}
+                <section class="summary-banner benign">
+                    <h2>AI Summary Finding: Benign Tissue Identified</h2>
+                </section>
+            {% else %}
+                <section class="summary-banner malignant">
+                    <h2>AI Summary Finding: Features Consistent with Malignancy</h2>
+                </section>
+            {% endif %}
+
+            <section class="section">
+                <div class="details-grid">
+                    <div class="detail-item"><label>Patient / User ID</label><span class="value">{{ data.username }}</span></div>
+                    <div class="detail-item"><label>AI Prediction</label>
+                        {% if 'Benign' in data.prediction %}
+                            <span class="value prediction-negative">{{ data.prediction }}</span>
+                        {% else %}
+                            <span class="value prediction-positive">{{ data.prediction }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="detail-item"><label>Confidence Score</label><span class="value">{{ data.confidence }}%</span></div>
+                    <div class="detail-item"><label>AI Model</label><span class="value">{{ data.model }}</span></div>
+                </div>
+            </section>
+
+            <section class="section">
+                <div class="section-title">Scan Visualization</div>
+                <div class="image-grid">
+                    <div class="image-box">
+                        <h4>Original Histopathology Scan</h4>
+                        <img src="data:image/png;base64,{{ data.image }}" alt="Original Scan">
+                    </div>
+                    <div class="image-box">
+                        <h4>AI Explainability Heatmap</h4>
+                        <img src="data:image/png;base64,{{ data.heatmap }}" alt="Heatmap">
+                    </div>
+                </div>
+            </section>
+            
+            <section class="section">
+                <div class="section-title">AI Interpretation & Next Steps</div>
+                <div class="interpretation-box">
+                    {% if 'Benign' in data.prediction %}
+                        <p>The model identified cellular and stromal features consistent with <strong>benign (non-cancerous) tissue</strong>. The heatmap highlights areas of normal alveolar structure.</p>
+                        <ul>
+                            <li><strong>Recommendation:</strong> No immediate action indicated based on AI analysis.</li>
+                            <li><strong>Clinical Note:</strong> If strong clinical suspicion or conflicting radiological evidence exists, further investigation per standard protocols is advised.</li>
+                        </ul>
+                    {% else %}
+                        <p>The model identified cellular and architectural features highly consistent with <strong>{{ data.prediction }}</strong>. The heatmap indicates regions of interest with atypical morphology that informed this finding.</p>
+                        <ul>
+                            <li><strong>Recommendation:</strong> Urgent review by a certified pathologist is required for definitive diagnosis.</li>
+                            <li><strong>Clinical Note:</strong> Consider correlation with immunohistochemical stains (e.g., TTF-1, p40) to confirm subtype. This AI finding should be integrated into a complete clinical assessment.</li>
+                        </ul>
+                    {% endif %}
+                </div>
+            </section>
+
+
+        <footer class="report-footer">
+            <p><strong>Disclaimer:</strong> This is an AI-generated report for research and educational purposes only. It is not a medical diagnosis and should not be used for clinical decision-making without confirmation by a qualified medical professional.</p>
+            <p>SmartLung AI | Powered by Vision Transformer | Report Generated: {{ data.date }}</p>
+        </footer>
+    </div>
+</body>
+</html>

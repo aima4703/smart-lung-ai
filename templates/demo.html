@@ -1,0 +1,164 @@
+{% extends "layout.html" %}
+{% block title %}Live Demo – SmartLung AI{% endblock %}
+
+{% block content %}
+<div class="demo-page-wrapper">
+    <div class="container">
+
+        <div class="page-header text-center">
+            <h1>Live AI Detection in Action</h1>
+            <p class="lead text-muted">
+                Click any sample image to see our <strong>Vision Transformer (ViT)</strong> model perform a real-time analysis.
+            </p>
+        </div>
+
+        <div id="sample-selection-area">
+            <div class="sample-gallery">
+                <div class="sample-card" data-sample="sample_adenocarcinoma.jpg">
+                    <img src="{{ url_for('static', filename='images/samples/sample_adenocarcinoma.jpg') }}" alt="Adenocarcinoma">
+                    <div class="sample-label">Adenocarcinoma</div>
+                </div>
+                <div class="sample-card" data-sample="sample_benign.jpg">
+                    <img src="{{ url_for('static', filename='images/samples/sample_benign.jpg') }}" alt="Benign Tissue">
+                    <div class="sample-label">Benign Tissue</div>
+                </div>
+                <div class="sample-card" data-sample="sample_squamous.jpg">
+                    <img src="{{ url_for('static', filename='images/samples/sample_squamous.jpg') }}" alt="Squamous Cell Carcinoma">
+                    <div class="sample-label">Squamous Cell</div>
+                </div>
+            </div>
+            <div id="gallery-loader" class="gallery-loader-overlay" style="display: none;">
+                <div class="spinner-border text-primary" role="status"></div>
+                <p>Analyzing...</p>
+            </div>
+        </div>
+
+        <div id="demo-results" class="results-card" style="display:none;">
+            <div class="results-header">
+                <h2><i class="fas fa-check-circle"></i>Analysis Complete</h2>
+            </div>
+            <div class="results-grid">
+                <div class="image-comparison-card">
+                    <h5>Visual Analysis</h5>
+                    <div class="image-pair">
+                        <div class="image-box">
+                            <img id="demo-original" alt="Original Sample">
+                            <span>Selected Sample</span>
+                        </div>
+                        <div class="image-box">
+                            <img id="demo-heatmap" alt="AI Explainability Heatmap">
+                            <span>AI Attention Heatmap</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="prediction-display">
+                    <h5>AI Diagnosis</h5>
+                    <h3 id="demo-prediction" class="prediction-text"></h3>
+                    <div class="modern-gauge">
+                        <div class="gauge-bg"></div>
+                        <div class="gauge-fill" id="gauge-fill"></div>
+                        <div class="gauge-cover">
+                            <span id="demo-confidence">-%</span>
+                            <small>Confidence</small>
+                        </div>
+                    </div>
+                    <button id="analyze-another-btn" class="btn btn-outline-light mt-3">
+                        <i class="fas fa-redo me-2"></i>Analyze Another
+                    </button>
+                </div>
+
+                <div class="analysis-details">
+                    <h5>AI Interpretation</h5>
+                    <p id="demo-interpretation" class="interpretation-text"></p>
+                    <ul class="details-list">
+                        <li><strong>Model:</strong><span>Vision Transformer (ViT-B/16)</span></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const sampleSelectionArea = document.getElementById('sample-selection-area');
+    const galleryLoader = document.getElementById('gallery-loader');
+    const sampleCards = document.querySelectorAll('.sample-card');
+    const resultsBox = document.getElementById('demo-results');
+    const analyzeAnotherBtn = document.getElementById('analyze-another-btn');
+
+    const showInitialState = () => {
+        resultsBox.style.display = 'none';
+        galleryLoader.style.display = 'none';
+        sampleSelectionArea.classList.remove('analysis-active');
+        sampleCards.forEach(c => c.classList.remove('selected'));
+        sampleSelectionArea.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+
+    const showLoadingState = (selectedCard) => {
+        sampleCards.forEach(c => c.classList.remove('selected'));
+        selectedCard.classList.add('selected');
+        sampleSelectionArea.classList.add('analysis-active');
+        galleryLoader.style.display = 'flex';
+        resultsBox.style.display = 'none';
+    };
+
+    const showResultsState = (data, sampleName) => {
+        galleryLoader.style.display = 'none';
+        
+        // Populate results
+        const predictionEl = document.getElementById('demo-prediction');
+        predictionEl.textContent = data.prediction;
+        predictionEl.className = `prediction-text prediction-${data.prediction.toLowerCase().replace(/\s+/g, '-')}`;
+        
+        document.getElementById('demo-confidence').textContent = `${data.confidence}%`;
+        document.getElementById('demo-original').src = `/static/images/samples/${sampleName}`;
+        document.getElementById('demo-heatmap').src = `data:image/jpeg;base64,${data.heatmap_image}`;
+
+        // (NEW) Populate interpretation text based on prediction
+        const interpretationEl = document.getElementById('demo-interpretation');
+        if (data.prediction.includes('Benign')) {
+            interpretationEl.textContent = "The model identified features consistent with benign (non-cancerous) tissue. The heatmap shows attention on normal cell structures.";
+        } else {
+            interpretationEl.textContent = `The AI detected architectural and cellular atypia highly consistent with ${data.prediction}. The heatmap highlights these regions of interest.`;
+        }
+
+        // Animate gauge
+        const gaugeFill = document.getElementById('gauge-fill');
+        const confidence = parseFloat(data.confidence);
+        const rotation = (confidence / 100) * 180;
+        gaugeFill.style.transition = 'none';
+        gaugeFill.style.transform = 'rotate(0deg)';
+        setTimeout(() => {
+            gaugeFill.style.transition = 'transform 1.2s cubic-bezier(0.25, 1, 0.5, 1)';
+            gaugeFill.style.transform = `rotate(${rotation}deg)`;
+        }, 50);
+
+        resultsBox.style.display = 'block';
+        resultsBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+
+    sampleCards.forEach(card => {
+        card.addEventListener('click', function() {
+            if (sampleSelectionArea.classList.contains('analysis-active')) return;
+            const sampleName = card.getAttribute('data-sample');
+            showLoadingState(card);
+            fetch(`/predict_sample/${sampleName}`)
+                .then(response => response.json())
+                .then(data => showResultsState(data, sampleName))
+                .catch(err => {
+                    console.error('Fetch error:', err);
+                    alert('An error occurred during analysis. Please try again.');
+                    showInitialState();
+                });
+        });
+    });
+
+    analyzeAnotherBtn.addEventListener('click', showInitialState);
+});
+</script>
+{% endblock %}

@@ -1,0 +1,155 @@
+{% extends "layout.html" %}
+{% block title %}Register for SmartLung AI{% endblock %}
+
+{% block content %}
+<div class="auth-page-wrapper">
+    <div class="auth-card">
+        <div class="auth-branding-panel">
+            <div class="branding-content">
+                <a href="{{ url_for('home') }}" class="logo">
+                    <i class="fas fa-lungs"></i>
+                    <h2>Smart<span>Lung</span> AI</h2>
+                </a>
+                <p class="lead">Join a community dedicated to advancing early lung cancer detection through the power of AI.</p>
+            </div>
+        </div>
+
+        <div class="auth-form-panel">
+            <div class="form-header">
+                <h3>Create an Account</h3>
+                <p class="text-muted">Welcome! Please fill in your details to get started.</p>
+            </div>
+
+            <form action="{{ url_for('register') }}" method="POST" id="registerForm">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <div class="form-floating">
+                            <input type="text" name="full_name" class="form-control" id="floatingFullName" placeholder="Full Name" required>
+                            <label for="floatingFullName">Full Name</label>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="form-floating">
+                            <input type="text" name="username" class="form-control" id="floatingUsername" placeholder="Username" required>
+                            <label for="floatingUsername">Username</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-floating mb-3">
+                    <input type="email" name="email" class="form-control" id="floatingEmail" placeholder="your.email@example.com" required>
+                    <label for="floatingEmail">Email Address</label>
+                </div>
+
+                <div class="form-floating mb-3">
+                    <input type="password" name="password" id="password" class="form-control" placeholder="Create a strong password" required>
+                    <label for="password">Password</label>
+                </div>
+                
+                <div id="password-strength-meter" class="mb-3">
+                    <div class="password-strength-bar">
+                        <div id="password-strength-bar-fill" class="bar-fill"></div>
+                    </div>
+                    <ul class="requirements-list">
+                        <li id="length"><i class="fas fa-times-circle"></i>At least 8 characters</li>
+                        <li id="uppercase"><i class="fas fa-times-circle"></i>One uppercase letter</li>
+                        <li id="number"><i class="fas fa-times-circle"></i>One number</li>
+                        <li id="special"><i class="fas fa-times-circle"></i>One special character</li>
+                    </ul>
+                </div>
+
+                <div class="form-floating mb-3">
+                    <input type="password" name="confirm_password" id="confirm_password" class="form-control" placeholder="Re-enter your password" required>
+                    <label for="confirm_password">Confirm Password</label>
+                </div>
+                <div id="password-feedback" class="invalid-feedback d-block mb-2"></div>
+                
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" value="" id="termsCheck" required>
+                    <label class="form-check-label" for="termsCheck">
+                        I agree to the <a href="#">Terms of Service</a>.
+                    </label>
+                </div>
+
+                <button type="submit" id="submitBtn" class="btn btn-primary w-100 btn-lg" disabled>Create Account</button>
+                
+                <div class="auth-alt-link">
+                    <a href="{{ url_for('login') }}">Already have an account? Login</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const passwordInput = document.getElementById('password');
+    const confirmPasswordInput = document.getElementById('confirm_password');
+    const termsCheck = document.getElementById('termsCheck');
+    const submitBtn = document.getElementById('submitBtn');
+    const feedback = document.getElementById('password-feedback');
+    const strengthBarFill = document.getElementById('password-strength-bar-fill');
+
+    const requirements = {
+        length: document.getElementById('length'),
+        uppercase: document.getElementById('uppercase'),
+        number: document.getElementById('number'),
+        special: document.getElementById('special')
+    };
+
+    const validators = {
+        length: val => val.length >= 8,
+        uppercase: val => /[A-Z]/.test(val),
+        number: val => /[0-9]/.test(val),
+        special: val => /[^A-Za-z0-9]/.test(val)
+    };
+
+    const validateForm = () => {
+        let strengthScore = 0;
+        const password = passwordInput.value;
+
+        for (const [req, el] of Object.entries(requirements)) {
+            const isValid = validators[req](password);
+            if (isValid) {
+                el.classList.add('valid');
+                el.firstElementChild.className = 'fas fa-check-circle me-2';
+                strengthScore++;
+            } else {
+                el.classList.remove('valid');
+                el.firstElementChild.className = 'fas fa-times-circle me-2';
+            }
+        }
+        
+        // Update strength bar
+        strengthBarFill.className = 'bar-fill'; // Reset
+        if (strengthScore > 0) {
+            strengthBarFill.classList.add(`strength-${strengthScore}`);
+        }
+
+        let doPasswordsMatch = false;
+        if (confirmPasswordInput.value && password === confirmPasswordInput.value) {
+            feedback.textContent = '';
+            confirmPasswordInput.classList.remove('is-invalid');
+            confirmPasswordInput.classList.add('is-valid');
+            doPasswordsMatch = true;
+        } else if (confirmPasswordInput.value) {
+            feedback.textContent = 'Passwords do not match.';
+            confirmPasswordInput.classList.add('is-invalid');
+            confirmPasswordInput.classList.remove('is-valid');
+        } else {
+            feedback.textContent = '';
+            confirmPasswordInput.classList.remove('is-invalid', 'is-valid');
+        }
+
+        // Enable/disable submit button
+        submitBtn.disabled = !(strengthScore === 4 && doPasswordsMatch && termsCheck.checked);
+    }
+    
+    passwordInput.addEventListener('input', validateForm);
+    confirmPasswordInput.addEventListener('input', validateForm);
+    termsCheck.addEventListener('change', validateForm);
+});
+</script>
+{% endblock %}
